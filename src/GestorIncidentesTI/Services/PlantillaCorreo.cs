@@ -150,19 +150,38 @@ public static class PlantillaCorreo
     public static string Telegram(Aviso aviso)
     {
         var texto = new StringBuilder();
-        texto.AppendLine($"🛠️ <b>{E(aviso.Encabezado)}</b> · {E(Portal.Nombre)}");
-        texto.AppendLine($"<b>{E(aviso.Titulo)}</b>");
-        if (aviso.Chips.Count > 0) texto.AppendLine(E(string.Join(" · ", aviso.Chips.Select(c => c.Texto))));
+        texto.AppendLine($"🛠️ <b>{E(Portal.Nombre)}</b> · <i>{E(aviso.Encabezado)}</i>");
         texto.AppendLine();
-        foreach (var (campo, valor) in aviso.Detalles) texto.AppendLine($"<b>{E(campo)}:</b> {E(valor)}");
-        foreach (var (etiqueta, nota) in aviso.Notas)
+        texto.AppendLine($"{IconoTelegram(aviso.Encabezado)} <b>{E(aviso.Titulo)}</b>");
+        if (aviso.Chips.Count > 0) texto.AppendLine(string.Join(" · ", aviso.Chips.Select(c => $"<code>{E(c.Texto)}</code>")));
+        if (aviso.Detalles.Count > 0)
         {
             texto.AppendLine();
-            texto.AppendLine($"📝 <i>{E(etiqueta)}</i>");
-            texto.AppendLine(E(nota.Length > 1200 ? nota[..1200] + "…" : nota));
+            foreach (var (campo, valor) in aviso.Detalles) texto.AppendLine($"▸ <b>{E(campo)}:</b> {E(valor)}");
         }
-        var resultado = texto.ToString().TrimEnd();
-        return resultado.Length > 4000 ? resultado[..4000] : resultado;
+        // Las notas van en bloques plegables y recortadas antes de escapar: el mensaje nunca se corta a media etiqueta.
+        var espacio = 3600 - texto.Length;
+        foreach (var (etiqueta, nota) in aviso.Notas)
+        {
+            var largo = Math.Min(800, espacio - etiqueta.Length - 80);
+            if (largo < 80) break;
+            var recorte = nota.Trim().Length > largo ? nota.Trim()[..largo] + "…" : nota.Trim();
+            var bloque = $"\n📝 <b>{E(etiqueta)}</b>\n<blockquote expandable>{E(recorte)}</blockquote>";
+            texto.AppendLine(bloque);
+            espacio -= bloque.Length;
+        }
+        return texto.ToString().TrimEnd();
+    }
+
+    /// <summary>Ícono del aviso según su encabezado.</summary>
+    private static string IconoTelegram(string encabezado)
+    {
+        var e = encabezado.ToLowerInvariant();
+        if (e.Contains("proyecto")) return "📁";
+        if (e.Contains("nuevo")) return "🆕";
+        if (e.Contains("complet") || e.Contains("resuel") || e.Contains("cerr")) return "✅";
+        if (e.Contains("escal") || e.Contains("vencid") || e.Contains("sla")) return "⏰";
+        return "🔔";
     }
 
     private static string E(string texto) => WebUtility.HtmlEncode(texto);
