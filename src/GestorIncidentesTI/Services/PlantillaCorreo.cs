@@ -38,17 +38,18 @@ public static class PlantillaCorreo
     {
         var html = new StringBuilder();
         html.Append($"""
-            <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{E(aviso.Titulo)}</title></head>
-            <body style="margin:0;padding:0;background:{Fondo};">
-            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:{Fondo};padding:24px 12px;">
+            <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><title>{E(aviso.Titulo)}</title></head>
+            <body style="margin:0;padding:0;background:{Fondo};-webkit-text-size-adjust:100%;">
+            <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">{E(aviso.Encabezado)}: {E(aviso.Titulo)}</div>
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:{Fondo};padding:32px 12px;">
             <tr><td align="center">
-            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:{Superficie};border:1px solid {Borde};border-radius:10px;overflow:hidden;font-family:{Fuente};color:{ColorTexto};">
-            <tr><td style="background:{Primario};padding:18px 28px;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:{Superficie};border:1px solid {Borde};border-radius:14px;overflow:hidden;font-family:{Fuente};color:{ColorTexto};box-shadow:0 1px 2px rgba(15,30,28,.04),0 8px 24px rgba(15,30,28,.08);">
+            <tr><td style="background:{Primario};padding:20px 32px;">
               <div style="font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#ccfbf1;">{E(Portal.Nombre)}</div>
               <div style="font-size:15px;color:#ffffff;margin-top:2px;">{E(aviso.Encabezado)}</div>
             </td></tr>
-            <tr><td style="padding:24px 28px 8px;">
-              <h1 style="margin:0 0 12px;font-size:20px;line-height:1.35;color:{ColorTexto};">{E(aviso.Titulo)}</h1>
+            <tr><td style="padding:30px 32px 8px;">
+              <h1 style="margin:0 0 12px;font-size:22px;line-height:1.3;font-weight:700;color:{ColorTexto};">{E(aviso.Titulo)}</h1>
             """);
 
         if (aviso.Chips.Count > 0)
@@ -61,7 +62,7 @@ public static class PlantillaCorreo
 
         html.Append($"""
             </td></tr>
-            <tr><td style="padding:8px 28px 4px;">
+            <tr><td style="padding:8px 32px 4px;">
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid {Borde};border-radius:10px;border-collapse:separate;">
             """);
 
@@ -82,7 +83,7 @@ public static class PlantillaCorreo
         if (aviso.Notas.Count > 0)
         {
             html.Append($"""
-                <tr><td style="padding:20px 28px 4px;">
+                <tr><td style="padding:20px 32px 4px;">
                   <div style="font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:{PrimarioOscuro};margin-bottom:8px;">Notas</div>
                 """);
             foreach (var (etiqueta, texto) in aviso.Notas)
@@ -100,14 +101,17 @@ public static class PlantillaCorreo
         if (aviso.Enlace is not null)
         {
             html.Append($"""
-                <tr><td style="padding:18px 28px 8px;">
-                  <a href="{E(aviso.Enlace)}" style="display:inline-block;background:{Primario};color:#ffffff;text-decoration:none;font-weight:600;font-size:14px;padding:10px 22px;border-radius:10px;">{E(aviso.TextoBoton)}</a>
+                <tr><td style="padding:20px 32px 8px;">
+                  <table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="border-radius:10px;background:{Primario};">
+                  <a href="{E(aviso.Enlace)}" style="display:inline-block;padding:12px 24px;font-family:{Fuente};font-size:15px;font-weight:600;line-height:1.2;color:#ffffff;text-decoration:none;border-radius:10px;">{E(aviso.TextoBoton)}</a>
+                  </td></tr></table>
+                  <p style="margin:12px 0 0;font-size:12px;line-height:1.5;color:{TextoSuave};word-break:break-all;">Si el botón no abre, copia este enlace en el navegador:<br><a href="{E(aviso.Enlace)}" style="color:{TextoSuave};">{E(aviso.Enlace)}</a></p>
                 </td></tr>
                 """);
         }
 
         html.Append($"""
-            <tr><td style="padding:20px 28px 22px;border-top:1px solid {Borde};font-size:12px;line-height:1.5;color:{TextoSuave};">
+            <tr><td style="padding:18px 32px 24px;border-top:1px solid {Borde};font-size:12px;line-height:1.6;color:{TextoSuave};">
               {E(aviso.Pie ?? $"Aviso automático del {Portal.Nombre}. Lo reciben quien hizo la gestión y los administradores.")}
             </td></tr>
             </table>
